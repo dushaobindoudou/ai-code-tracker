@@ -1,0 +1,161 @@
+# AI Code Tracker - Cursor Rules
+
+## 项目概述
+这是一个 VS Code 扩展项目，用于实时追踪并统计代码中 AI 生成和人工编写的部分。
+
+## 技术栈
+- **语言**: TypeScript
+- **包管理**: pnpm (必须使用 pnpm，不要使用 npm 或 yarn)
+- **测试框架**: Vitest
+- **代码规范**: ESLint + Prettier
+- **目标平台**: VS Code Extension API
+
+## 项目结构
+```
+src/
+├── extension.ts          # 插件入口文件
+├── core/                 # 核心逻辑模块
+│   ├── rangeManager.ts   # 区间管理器
+│   ├── sourceClassifier.ts # 来源判定引擎
+│   ├── eventAnalyzer.ts  # 事件分析器
+│   └── types.ts          # 类型定义
+├── providers/            # VS Code Provider
+│   ├── decorationProvider.ts # 高亮装饰提供者
+│   ├── codeLensProvider.ts  # CodeLens 提供者
+│   └── webviewProvider.ts   # 统计面板提供者
+├── persistence/          # 数据持久化
+│   └── localStore.ts     # 本地文件存储
+├── commands/             # 命令处理
+│   ├── showStats.ts      # 显示统计命令
+│   ├── toggleHighlight.ts # 切换高亮命令
+│   └── markSource.ts     # 标记来源命令
+└── utils/                # 工具函数
+    ├── logger.ts         # 日志工具
+    └── stats.ts          # 统计计算
+```
+
+## 开发规范
+
+### 代码风格
+- 使用 TypeScript strict 模式
+- 遵循 ESLint 和 Prettier 配置
+- 使用 2 空格缩进
+- 使用单引号
+- 函数和类需要添加 JSDoc 注释
+
+### 命名规范
+- 文件名: 使用 camelCase (如 `rangeManager.ts`)
+- 类名: 使用 PascalCase (如 `RangeManager`)
+- 函数/变量: 使用 camelCase (如 `getStats`)
+- 常量: 使用 UPPER_SNAKE_CASE (如 `MAX_FILE_SIZE`)
+- 类型/接口: 使用 PascalCase (如 `ProvenanceRange`)
+
+### VS Code API 使用
+- 所有 VS Code API 必须从 `vscode` 模块导入
+- 使用 `vscode.window.activeTextEditor` 获取当前编辑器
+- 使用 `vscode.workspace.onDidChangeTextDocument` 监听文档变更
+- 使用 `vscode.window.createTextEditorDecorationType` 创建装饰
+- 错误处理必须使用 try-catch，并使用 `Logger.error()` 记录
+
+### 核心模块约定
+
+#### RangeManager
+- 负责管理代码区间的增删改查
+- 所有区间操作必须通过 RangeManager
+- 区间使用字符偏移量 (start, end)，左闭右开
+- 必须处理区间重叠和合并逻辑
+
+#### SourceClassifier
+- 负责判定代码来源 (human/ai/unknown)
+- 基于事件特征进行判定
+- 支持 AI 窗口期机制 (5 秒内标记为 AI)
+- 支持大插入阈值判定 (默认 30 字符)
+
+#### EventAnalyzer
+- 分析 VS Code 文本变更事件
+- 区分不同类型的编辑操作
+- 检测粘贴、AI 命令、流式写入等
+
+### 测试要求
+- 所有核心模块必须有单元测试
+- 测试文件放在 `test/unit/` 目录
+- 测试文件命名: `*.test.ts`
+- 使用 Vitest 的 `describe` 和 `it` 组织测试
+- 目标覆盖率: 核心模块 > 90%
+
+### 命令开发
+- 所有命令注册在 `package.json` 的 `contributes.commands` 中
+- 命令处理函数放在 `src/commands/` 目录
+- 命令 ID 格式: `aiCodeTracker.<commandName>`
+- 命令必须处理错误情况并显示用户友好的消息
+
+### 日志规范
+- 使用 `Logger` 工具类记录日志
+- 错误使用 `Logger.error()`
+- 调试信息使用 `Logger.debug()`
+- 重要操作使用 `Logger.info()`
+
+### 性能要求
+- 大文件 (>1MB) 自动降级，不进行实时追踪
+- 装饰更新使用防抖机制 (100ms)
+- 数据保存使用防抖机制 (1 秒)
+- 避免阻塞主线程的同步操作
+
+### Git 提交规范
+- 提交信息使用中文
+- 格式: `<type>: <description>`
+- type: feat, fix, docs, style, refactor, test, chore
+- 示例: `feat: 添加 AI 窗口期机制`
+
+## 常用命令
+
+### 开发
+```bash
+# 安装依赖
+pnpm install
+
+# 编译
+pnpm run compile
+
+# 监听模式编译
+pnpm run watch
+
+# 运行测试
+pnpm test
+
+# 监听模式测试
+pnpm test:watch
+
+# 测试覆盖率
+pnpm test:coverage
+
+# 代码检查
+pnpm run lint
+
+# 代码格式化
+pnpm run format
+```
+
+### 调试
+1. 在 VS Code 中打开项目
+2. 按 `F5` 启动调试
+3. 在新窗口中测试插件功能
+
+## 注意事项
+
+1. **包管理**: 必须使用 `pnpm`，不要使用 `npm` 或 `yarn`
+2. **类型安全**: 充分利用 TypeScript 类型系统，避免使用 `any`
+3. **错误处理**: 所有可能失败的操作都要有错误处理
+4. **性能**: 注意大文件的处理，避免阻塞 UI
+5. **兼容性**: 确保兼容 VS Code 1.85.0+
+6. **文档**: 重要功能需要更新文档和 CHANGELOG
+
+## AI 辅助开发指南
+
+当使用 AI 辅助开发时:
+- 优先使用现有的工具函数和模块
+- 遵循项目的架构设计，不要破坏模块边界
+- 新功能需要添加相应的测试
+- 修改核心算法时需要更新相关文档
+- 保持代码风格一致性
+

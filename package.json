@@ -1,0 +1,125 @@
+{
+  "name": "ai-code-tracker",
+  "displayName": "AI Code Tracker",
+  "description": "实时追踪并统计代码中 AI 生成和人工编写的部分",
+  "version": "0.1.0",
+  "publisher": "ai-code-tracker",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiCodeTracker.showStats",
+        "title": "AI Tracker: 显示统计"
+      },
+      {
+        "command": "aiCodeTracker.toggleHighlight",
+        "title": "AI Tracker: 切换高亮"
+      },
+      {
+        "command": "aiCodeTracker.markSource",
+        "title": "AI Tracker: 标记来源"
+      },
+      {
+        "command": "aiCodeTracker.showStatsPanel",
+        "title": "AI Tracker: 显示统计面板"
+      },
+      {
+        "command": "aiCodeTracker.resetFile",
+        "title": "AI Tracker: 重置当前文件"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "aiCodeTracker.showStats",
+        "key": "ctrl+shift+a",
+        "mac": "cmd+shift+a"
+      },
+      {
+        "command": "aiCodeTracker.toggleHighlight",
+        "key": "ctrl+shift+h",
+        "mac": "cmd+shift+h"
+      }
+    ],
+    "configuration": {
+      "title": "AI Code Tracker",
+      "properties": {
+        "aiCodeTracker.enableHighlight": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否启用实时高亮"
+        },
+        "aiCodeTracker.humanColor": {
+          "type": "string",
+          "default": "rgba(0, 255, 0, 0.1)",
+          "description": "人工代码高亮颜色"
+        },
+        "aiCodeTracker.aiColor": {
+          "type": "string",
+          "default": "rgba(255, 0, 0, 0.15)",
+          "description": "AI 代码高亮颜色"
+        },
+        "aiCodeTracker.unknownColor": {
+          "type": "string",
+          "default": "rgba(128, 128, 128, 0.1)",
+          "description": "未知来源代码高亮颜色"
+        },
+        "aiCodeTracker.persistMetadata": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否持久化元数据到文件"
+        },
+        "aiCodeTracker.maxFileSize": {
+          "type": "number",
+          "default": 1000000,
+          "description": "最大追踪文件大小 (字符数)"
+        },
+        "aiCodeTracker.largeInsertThreshold": {
+          "type": "number",
+          "default": 30,
+          "description": "判定为 AI 生成的最小插入长度"
+        },
+        "aiCodeTracker.aiWindowDuration": {
+          "type": "number",
+          "default": 5000,
+          "description": "AI 命令窗口期持续时间 (毫秒)"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "pnpm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src --ext ts",
+    "format": "prettier --write \"src/**/*.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "@vitest/coverage-v8": "^1.2.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.2.4",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-repo/ai-code-tracker.git"
+  },
+  "license": "MIT"
+}
+
